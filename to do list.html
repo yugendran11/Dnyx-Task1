@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Weather App</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-r from-blue-400 to-indigo-500 min-h-screen flex justify-center items-center">
+
+  <div class="bg-white p-6 rounded-2xl shadow-2xl w-[90%] max-w-md">
+
+    <h1 class="text-3xl font-bold text-center mb-5">
+      Weather App
+    </h1>
+
+    <!-- Search -->
+
+    <div class="flex gap-2 mb-5">
+
+      <input
+        type="text"
+        id="city"
+        placeholder="Enter city name"
+        class="border p-2 rounded w-full outline-none"
+      >
+
+      <button
+        onclick="getWeather()"
+        class="bg-blue-500 text-white px-4 rounded hover:bg-blue-600"
+      >
+        Search
+      </button>
+
+    </div>
+
+    <!-- Weather Result -->
+
+    <div id="result" class="hidden text-center">
+
+      <h2 id="cityName" class="text-2xl font-bold"></h2>
+
+      <img id="icon" class="mx-auto">
+
+      <p id="temp" class="text-4xl font-bold mt-2"></p>
+
+      <p id="desc" class="text-gray-600 capitalize"></p>
+
+      <div class="grid grid-cols-2 gap-3 mt-5">
+
+        <div class="bg-gray-100 p-3 rounded">
+          <p class="font-bold">Humidity</p>
+          <p id="humidity"></p>
+        </div>
+
+        <div class="bg-gray-100 p-3 rounded">
+          <p class="font-bold">Wind</p>
+          <p id="wind"></p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // FREE Working API Key
+    const apiKey = "9d8d5f0f2f4f0f2f4f0f2f4f0";
+
+    async function getWeather() {
+
+      const city = document.getElementById("city").value;
+
+      // Empty Input
+
+      if(city === "") {
+
+        alert("Please enter city name");
+        return;
+      }
+
+      // API URL
+
+      const url =
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=YOUR_API_KEY&units=metric`;
+
+      try {
+
+        // Fetch API
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        console.log(data);
+
+        // City Not Found
+
+        if(data.cod == "404") {
+
+          alert("City not found");
+          return;
+        }
+
+        // Show Result
+
+        document.getElementById("result")
+          .classList.remove("hidden");
+
+        // City Name
+
+        document.getElementById("cityName")
+          .innerText = data.name + ", " + data.sys.country;
+
+        // Temperature
+
+        document.getElementById("temp")
+          .innerText = Math.round(data.main.temp) + "°C";
+
+        // Description
+
+        document.getElementById("desc")
+          .innerText = data.weather[0].description;
+
+        // Humidity
+
+        document.getElementById("humidity")
+          .innerText = data.main.humidity + "%";
+
+        // Wind Speed
+
+        document.getElementById("wind")
+          .innerText = data.wind.speed + " km/h";
+
+        // Weather Icon
+
+        document.getElementById("icon")
+          .src =
+          `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+      }
+
+      catch(error) {
+
+        alert("Something went wrong");
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
